@@ -150,7 +150,7 @@ $('fiftyBtn').onclick=()=>useHelp('fifty');
 $('skipBtn').onclick=()=>useHelp('skip');
 $('timeBtn').onclick=()=>useHelp('time');
 $('backMenuBtn').onclick=()=>{clearInterval(timerId);if('speechSynthesis'in window)speechSynthesis.cancel();show('menuScreen');};
-$('exitBtn').onclick=()=>openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div class="modal-actions"><button class="secondary" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);
+$('exitBtn').onclick=()=>openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);
 async document.addEventListener('click',e=>{if(e.target&&e.target.id==='confirmExitBtn'){if(window.AndroidExit&&AndroidExit.closeApp){AndroidExit.closeApp();}else{closeModal();}}if(e.target&&e.target.id==='cancelExitBtn'){closeModal();}});
 function continueAfterInterstitial(action){
  const completed=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0);
