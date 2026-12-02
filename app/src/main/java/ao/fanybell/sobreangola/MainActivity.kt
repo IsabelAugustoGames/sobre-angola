@@ -66,6 +66,7 @@ class MainActivity : Activity() {
             webViewClient = WebViewClient()
             addJavascriptInterface(AdsBridge(), "AndroidAds")
             addJavascriptInterface(VoiceBridge(), "AndroidVoice")
+            addJavascriptInterface(ExitBridge(), "AndroidExit")
         }
         setContentView(FrameLayout(this).apply {
             addView(gameView, FrameLayout.LayoutParams(
@@ -136,6 +137,13 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun stopSpeech() {
             runOnUiThread { textToSpeech?.stop() }
+        }
+    }
+
+    inner class ExitBridge {
+        @JavascriptInterface
+        fun closeApp() {
+            runOnUiThread { finish() }
         }
     }
 
