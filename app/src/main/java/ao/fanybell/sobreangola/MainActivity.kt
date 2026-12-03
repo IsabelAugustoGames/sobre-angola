@@ -16,6 +16,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.view.Gravity
+import android.view.View
+import android.widget.Button
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -26,6 +28,9 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -36,6 +41,9 @@ class MainActivity : Activity() {
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
     private var pendingSpeech: Pair<String, Boolean>? = null
+    private lateinit var consentInformation: ConsentInformation
+    private lateinit var privacyOptionsButton: Button
+    private var adsInitialized = false
 
     companion object {
         // IDs oficiais de teste usados nas compilações de desenvolvimento.
@@ -77,6 +85,20 @@ class MainActivity : Activity() {
             dp(50)
         ))
 
+        privacyOptionsButton = Button(this).apply {
+            text = "Privacidade dos anúncios"
+            visibility = View.GONE
+            setOnClickListener {
+                UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) {
+                    initializeAdsIfAllowed()
+                }
+            }
+        }
+        root.addView(privacyOptionsButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(42)
+        ))
+
         gameView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -95,13 +117,7 @@ class MainActivity : Activity() {
         setContentView(root)
         gameView.loadUrl("file:///android_asset/index.html")
 
-        MobileAds.initialize(this) {
-            runOnUiThread {
-                bannerAdView.loadAd(AdRequest.Builder().build())
-                loadRewardedAd()
-                loadInterstitialAd()
-            }
-        }
+        startConsentFlow()
 
         textToSpeech = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -131,6 +147,48 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun startConsentFlow() {
+        consentInformation = UserMessagingPlatform.getConsentInformation(this)
+        val parameters = ConsentRequestParameters.Builder().build()
+
+        consentInformation.requestConsentInfoUpdate(
+            this,
+            parameters,
+            {
+                updatePrivacyOptionsButton()
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                    initializeAdsIfAllowed()
+                }
+            },
+            {
+                updatePrivacyOptionsButton()
+                initializeAdsIfAllowed()
+            }
+        )
+    }
+
+    private fun updatePrivacyOptionsButton() {
+        if (!::privacyOptionsButton.isInitialized || !::consentInformation.isInitialized) return
+        privacyOptionsButton.visibility =
+            if (consentInformation.privacyOptionsRequirementStatus ==
+                ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) View.VISIBLE
+            else View.GONE
+    }
+
+    private fun initializeAdsIfAllowed() {
+        if (!::consentInformation.isInitialized || !consentInformation.canRequestAds()) return
+        if (adsInitialized) return
+        adsInitialized = true
+
+        MobileAds.initialize(this) {
+            runOnUiThread {
+                bannerAdView.loadAd(AdRequest.Builder().build())
+                loadRewardedAd()
+                loadInterstitialAd()
+            }
+        }
+    }
 
     private fun sendAdResult(callbackId: String, success: Boolean) {
         val safeId = callbackId.filter { it.isLetterOrDigit() || it == '_' || it == '-' }
