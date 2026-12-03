@@ -57,7 +57,7 @@ class MainActivity : Activity() {
         }
 
         bannerAdView = AdView(this).apply {
-            adSize = AdSize.BANNER
+            setAdSize(AdSize.BANNER)
             adUnitId = TEST_BANNER_ID
         }
         val bannerContainer = FrameLayout(this).apply {
