@@ -7,6 +7,10 @@ android {
     namespace = "ao.isabelaugusto.sobreangola"
     compileSdk = 36
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "ao.isabelaugusto.sobreangola"
         minSdk = 24
