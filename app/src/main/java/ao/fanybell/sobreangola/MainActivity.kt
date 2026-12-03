@@ -1,4 +1,4 @@
-package ao.fanybell.sobreangola
+package ao.isabelaugusto.sobreangola
 
 import android.annotation.SuppressLint
 import android.app.Activity
