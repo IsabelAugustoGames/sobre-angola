@@ -14,21 +14,90 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.view.Gravity
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.FullScreenContentCallback
 import java.util.Locale
 
 class MainActivity : Activity() {
     private lateinit var gameView: WebView
+    private lateinit var bannerAdView: AdView
+    private var rewardedAd: RewardedAd? = null
+    private var interstitialAd: InterstitialAd? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
     private var pendingSpeech: Pair<String, Boolean>? = null
+
+    companion object {
+        // IDs oficiais de teste do Google. Substituir pelos IDs reais da aplicação
+        // apenas depois de criar e validar as unidades de anúncio no AdMob.
+        private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
+        private const val TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+        private const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(23, 23, 23)
         window.navigationBarColor = android.graphics.Color.rgb(23, 23, 23)
-        MobileAds.initialize(this) {}
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(android.graphics.Color.rgb(23, 23, 23))
+        }
+
+        bannerAdView = AdView(this).apply {
+            adSize = AdSize.BANNER
+            adUnitId = TEST_BANNER_ID
+        }
+        val bannerContainer = FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.rgb(23, 23, 23))
+            addView(bannerAdView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+            ))
+        }
+        root.addView(bannerContainer, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(50)
+        ))
+
+        gameView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+            addJavascriptInterface(AdsBridge(), "AndroidAds")
+            addJavascriptInterface(VoiceBridge(), "AndroidVoice")
+            addJavascriptInterface(ExitBridge(), "AndroidExit")
+        }
+        root.addView(gameView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        setContentView(root)
+        gameView.loadUrl("file:///android_asset/index.html")
+
+        MobileAds.initialize(this) {
+            runOnUiThread {
+                bannerAdView.loadAd(AdRequest.Builder().build())
+                loadRewardedAd()
+                loadInterstitialAd()
+            }
+        }
 
         textToSpeech = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -55,26 +124,36 @@ class MainActivity : Activity() {
                 notifyQuestionSpeechFinished()
             }
         }
+    }
 
-        gameView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = true
-            settings.mediaPlaybackRequiresUserGesture = false
-            webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
-            addJavascriptInterface(AdsBridge(), "AndroidAds")
-            addJavascriptInterface(VoiceBridge(), "AndroidVoice")
-            addJavascriptInterface(ExitBridge(), "AndroidExit")
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun sendAdResult(callbackId: String, success: Boolean) {
+        val safeId = callbackId.filter { it.isLetterOrDigit() || it == '_' || it == '-' }
+        runOnUiThread {
+            if (::gameView.isInitialized) {
+                gameView.evaluateJavascript(
+                    "window.__sobreAngolaAdResult && window.__sobreAngolaAdResult('$safeId', $success);",
+                    null
+                )
+            }
         }
-        setContentView(FrameLayout(this).apply {
-            addView(gameView, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            ))
-        })
-        gameView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun loadRewardedAd() {
+        RewardedAd.load(this, TEST_REWARDED_ID, AdRequest.Builder().build(),
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
+                override fun onAdFailedToLoad(error: LoadAdError) { rewardedAd = null }
+            })
+    }
+
+    private fun loadInterstitialAd() {
+        InterstitialAd.load(this, TEST_INTERSTITIAL_ID, AdRequest.Builder().build(),
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
+                override fun onAdFailedToLoad(error: LoadAdError) { interstitialAd = null }
+            })
     }
 
     private fun performSpeech(message: String, isQuestion: Boolean) {
@@ -119,37 +198,67 @@ class MainActivity : Activity() {
     }
 
     inner class VoiceBridge {
-        @JavascriptInterface
-        fun speak(message: String) {
-            runOnUiThread { performSpeech(message, false) }
-        }
-
-        @JavascriptInterface
-        fun speakQuestion(message: String) {
-            runOnUiThread { performSpeech(message, true) }
-        }
-
-        @JavascriptInterface
-        fun playEffect(correct: Boolean) {
-            runOnUiThread { playNativeEffect(correct) }
-        }
-
-        @JavascriptInterface
-        fun stopSpeech() {
-            runOnUiThread { textToSpeech?.stop() }
-        }
+        @JavascriptInterface fun speak(message: String) { runOnUiThread { performSpeech(message, false) } }
+        @JavascriptInterface fun speakQuestion(message: String) { runOnUiThread { performSpeech(message, true) } }
+        @JavascriptInterface fun playEffect(correct: Boolean) { runOnUiThread { playNativeEffect(correct) } }
+        @JavascriptInterface fun stopSpeech() { runOnUiThread { textToSpeech?.stop() } }
     }
 
     inner class ExitBridge {
-        @JavascriptInterface
-        fun closeApp() {
-            runOnUiThread { finish() }
-        }
+        @JavascriptInterface fun closeApp() { runOnUiThread { finish() } }
     }
 
     inner class AdsBridge {
-        @JavascriptInterface fun showRewarded() { }
-        @JavascriptInterface fun showInterstitial() { }
+        @JavascriptInterface
+        fun showRewarded(callbackId: String) {
+            runOnUiThread {
+                val ad = rewardedAd
+                if (ad == null) {
+                    sendAdResult(callbackId, false)
+                    loadRewardedAd()
+                    return@runOnUiThread
+                }
+                var earned = false
+                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() {
+                        rewardedAd = null
+                        sendAdResult(callbackId, earned)
+                        loadRewardedAd()
+                    }
+                    override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
+                        rewardedAd = null
+                        sendAdResult(callbackId, false)
+                        loadRewardedAd()
+                    }
+                }
+                ad.show(this@MainActivity) { earned = true }
+            }
+        }
+
+        @JavascriptInterface
+        fun showInterstitial(callbackId: String) {
+            runOnUiThread {
+                val ad = interstitialAd
+                if (ad == null) {
+                    sendAdResult(callbackId, false)
+                    loadInterstitialAd()
+                    return@runOnUiThread
+                }
+                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() {
+                        interstitialAd = null
+                        sendAdResult(callbackId, true)
+                        loadInterstitialAd()
+                    }
+                    override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
+                        interstitialAd = null
+                        sendAdResult(callbackId, false)
+                        loadInterstitialAd()
+                    }
+                }
+                ad.show(this@MainActivity)
+            }
+        }
     }
 
     @Deprecated("Deprecated in Android API")
@@ -159,6 +268,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (::bannerAdView.isInitialized) bannerAdView.destroy()
         if (::gameView.isInitialized) gameView.destroy()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
