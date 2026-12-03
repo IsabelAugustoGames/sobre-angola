@@ -111,7 +111,8 @@ function start(cat){selectedCategory=cat;lastCorrectPosition=-1;let pool=BANK.fi
 function speak(text){if(!voiceOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.speak==='function'){window.AndroidVoice.speak(String(text));return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;speechSynthesis.speak(u);}
 function playEffect(ok){if(!effectsOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.playEffect==='function'){window.AndroidVoice.playEffect(!!ok);return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?740:220;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.23);o.onended=()=>c.close();}catch(e){}}
 function askQuestion(text){if(voiceOn&&window.AndroidVoice&&typeof window.AndroidVoice.speakQuestion==='function'){window.onNativeQuestionSpeechDone=()=>{window.onNativeQuestionSpeechDone=null;if(!locked)startTimer();};window.AndroidVoice.speakQuestion(String(text));return;}if(voiceOn&&('speechSynthesis'in window)){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;u.onend=()=>{if(!locked)startTimer();};u.onerror=()=>{if(!locked)startTimer();};speechSynthesis.speak(u);}else startTimer();}
-function startTimer(){clearInterval(timerId);timeLeft=15;$('timer').textContent='15 s';timerId=setInterval(()=>{timeLeft--;$('timer').textContent=timeLeft+' s';if(timeLeft<=0){clearInterval(timerId);timeout();}},1000);}
+function runRemainingTimer(){clearInterval(timerId);$('timer').textContent=timeLeft+' s';timerId=setInterval(()=>{timeLeft--;$('timer').textContent=timeLeft+' s';if(timeLeft<=0){clearInterval(timerId);timeout();}},1000);}
+function startTimer(){timeLeft=15;runRemainingTimer();}
 function renderQuestion(){locked=false;let q=round[index];$('roundText').textContent=`PERGUNTA ${index+1} DE 10`;$('progress').style.width=(index/10*100)+'%';$('question').textContent=q.question;$('feedback').textContent='';$('helpNotice').textContent='';$('answers').innerHTML='';updateHelpButtons();
 let opts=shuffle(q.options.map((text,i)=>({text,correct:i===q.correct})));let tries=0;while(opts.findIndex(x=>x.correct)===lastCorrectPosition&&tries<20){opts=shuffle(q.options.map((text,i)=>({text,correct:i===q.correct})));tries++;}lastCorrectPosition=opts.findIndex(x=>x.correct);q._opts=opts;opts.forEach((o,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${escapeHtml(o.text)}</span>`;b.onclick=()=>choose(i);$('answers').appendChild(b);});
 askQuestion(q.question);}
@@ -121,6 +122,12 @@ function timeout(){if(locked)return;locked=true;wrongCount++;currentStreak=0;$('
 function next(){index++;if(index>=10){finish();return;}renderQuestion();}
 function finish(){clearInterval(timerId);totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');}
 // Integração preparada para um fornecedor de anúncios. Sem SDK configurado, nenhum anúncio é simulado nem contado como visto.
+let adCallbackSequence=0;const adCallbacks={};
+window.__sobreAngolaAdResult=(id,ok)=>{const resolve=adCallbacks[id];if(resolve){delete adCallbacks[id];resolve(ok===true);}};
+window.SobreAngolaAds={
+ showRewarded:()=>new Promise(resolve=>{if(!window.AndroidAds||typeof window.AndroidAds.showRewarded!=='function'){resolve(false);return;}const id='reward_'+(++adCallbackSequence);adCallbacks[id]=resolve;window.AndroidAds.showRewarded(id);}),
+ showInterstitial:()=>new Promise(resolve=>{if(!window.AndroidAds||typeof window.AndroidAds.showInterstitial!=='function'){resolve(false);return;}const id='inter_'+(++adCallbackSequence);adCallbacks[id]=resolve;window.AndroidAds.showInterstitial(id);})
+};
 function adNetworkReady(){return typeof window.SobreAngolaAds==='object'&&window.SobreAngolaAds!==null;}
 async function requestAd(kind){
  if(!navigator.onLine){return {ok:false,reason:'offline'};}
@@ -141,10 +148,16 @@ async function useHelp(key){
   helpUses[key]++;updateHelpButtons();
  };
  if(helpUses[key]===0){apply();$('helpNotice').textContent='';return;}
- $('helpNotice').textContent='A carregar anúncio…';
+ // Pausa a pergunta e conserva exactamente o tempo restante enquanto o anúncio decorre.
+ locked=true;clearInterval(timerId);$('helpNotice').textContent='A carregar anúncio…';
  const result=await requestAd('showRewarded');
- if(result.ok){$('helpNotice').textContent='';apply();}
- else{$('helpNotice').textContent=adFailureMessage(result.reason)+' Esta ajuda não foi utilizada.';}
+ if(result.ok){
+  $('helpNotice').textContent='';locked=false;apply();
+  if(key!=='skip')runRemainingTimer();
+ }else{
+  locked=false;$('helpNotice').textContent=adFailureMessage(result.reason)+' Esta ajuda não foi utilizada.';
+  runRemainingTimer();
+ }
 }
 $('fiftyBtn').onclick=()=>useHelp('fifty');
 $('skipBtn').onclick=()=>useHelp('skip');
