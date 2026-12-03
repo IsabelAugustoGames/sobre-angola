@@ -11,6 +11,21 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("stableTest") {
+            storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: error("ANDROID_KEYSTORE_PATH não definido"))
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: error("ANDROID_KEYSTORE_PASSWORD não definido")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "sobre-angola"
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: error("ANDROID_KEY_PASSWORD não definido")
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stableTest")
+        }
+    }
+
     defaultConfig {
         applicationId = "ao.isabelaugusto.sobreangola"
         minSdk = 24
