@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "ao.fanybell.sobreangola"
+    namespace = "ao.isabelaugusto.sobreangola"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ao.fanybell.sobreangola"
+        applicationId = "ao.isabelaugusto.sobreangola"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
