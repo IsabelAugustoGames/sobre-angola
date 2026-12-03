@@ -40,6 +40,13 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleDebug
+      - name: Compilar APK de lançamento com assinatura permanente
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/sobre-angola-chave.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle assembleRelease
       - name: Preparar Android App Bundle (AAB)
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/sobre-angola-chave.jks
@@ -52,7 +59,7 @@ jobs:
         with:
           name: sobre-angola-apk-e-aab
           path: |
-            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
