@@ -24,6 +24,9 @@ android {
         getByName("debug") {
             signingConfig = signingConfigs.getByName("stableTest")
         }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("stableTest")
+        }
     }
 
     defaultConfig {
