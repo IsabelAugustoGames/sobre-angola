@@ -1,4 +1,4 @@
-name: Compilar APK Android
+name: Compilar Android (APK de teste e AAB)
 
 on:
   push:
@@ -24,19 +24,23 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Instalar plataforma Android 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Instalar plataforma Android 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Recuperar assinatura estável dos APKs de teste
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: sobre-angola-debug-keystore-v1
-      - name: Compilar APK de depuração
+      - name: Compilar APK de teste
         run: gradle assembleDebug
-      - name: Guardar APK
+      - name: Preparar Android App Bundle (AAB)
+        run: gradle bundleRelease
+      - name: Guardar APK e AAB
         uses: actions/upload-artifact@v4
         with:
-          name: sobre-angola-apk-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: sobre-angola-apk-e-aab
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
