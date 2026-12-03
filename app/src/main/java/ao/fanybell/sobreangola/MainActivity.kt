@@ -38,11 +38,15 @@ class MainActivity : Activity() {
     private var pendingSpeech: Pair<String, Boolean>? = null
 
     companion object {
-        // IDs oficiais de teste do Google. Substituir pelos IDs reais da aplicação
-        // apenas depois de criar e validar as unidades de anúncio no AdMob.
+        // IDs oficiais de teste usados nas compilações de desenvolvimento.
         private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
         private const val TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
         private const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
+
+        // Unidades reais da conta AdMob que será mantida.
+        private const val LIVE_BANNER_ID = "ca-app-pub-4443354601991810/1457863262"
+        private const val LIVE_REWARDED_ID = "ca-app-pub-4443354601991810/7073364057"
+        private const val LIVE_INTERSTITIAL_ID = "ca-app-pub-4443354601991810/7456507432"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -58,7 +62,7 @@ class MainActivity : Activity() {
 
         bannerAdView = AdView(this).apply {
             setAdSize(AdSize.BANNER)
-            adUnitId = TEST_BANNER_ID
+            adUnitId = if (BuildConfig.DEBUG) TEST_BANNER_ID else LIVE_BANNER_ID
         }
         val bannerContainer = FrameLayout(this).apply {
             setBackgroundColor(android.graphics.Color.rgb(23, 23, 23))
@@ -141,7 +145,7 @@ class MainActivity : Activity() {
     }
 
     private fun loadRewardedAd() {
-        RewardedAd.load(this, TEST_REWARDED_ID, AdRequest.Builder().build(),
+        RewardedAd.load(this, if (BuildConfig.DEBUG) TEST_REWARDED_ID else LIVE_REWARDED_ID, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { rewardedAd = null }
@@ -149,7 +153,7 @@ class MainActivity : Activity() {
     }
 
     private fun loadInterstitialAd() {
-        InterstitialAd.load(this, TEST_INTERSTITIAL_ID, AdRequest.Builder().build(),
+        InterstitialAd.load(this, if (BuildConfig.DEBUG) TEST_INTERSTITIAL_ID else LIVE_INTERSTITIAL_ID, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
                 override fun onAdFailedToLoad(error: LoadAdError) { interstitialAd = null }
