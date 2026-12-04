@@ -192,11 +192,10 @@ class MainActivity : Activity() {
     }
 
     private fun updatePrivacyOptionsButton() {
-        if (!::privacyOptionsButton.isInitialized || !::consentInformation.isInitialized) return
-        privacyOptionsButton.visibility =
-            if (consentInformation.privacyOptionsRequirementStatus ==
-                ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) View.VISIBLE
-            else View.GONE
+        if (!::privacyOptionsButton.isInitialized) return
+        // O acesso à política de privacidade permanece sempre disponível.
+        // As preferências de anúncios só aparecem no menu quando o UMP as exige.
+        privacyOptionsButton.visibility = View.VISIBLE
     }
 
     private fun initializeAdsIfAllowed() {
