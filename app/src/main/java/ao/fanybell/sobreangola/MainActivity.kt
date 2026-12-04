@@ -2,6 +2,9 @@ package ao.isabelaugusto.sobreangola
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
@@ -86,12 +89,32 @@ class MainActivity : Activity() {
         ))
 
         privacyOptionsButton = Button(this).apply {
-            text = "Privacidade dos anúncios"
-            visibility = View.GONE
+            text = "Privacidade"
+            visibility = View.VISIBLE
             setOnClickListener {
-                UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) {
-                    initializeAdsIfAllowed()
-                }
+                val options = mutableListOf("Política de Privacidade")
+                val canOpenAdPreferences =
+                    ::consentInformation.isInitialized &&
+                    consentInformation.privacyOptionsRequirementStatus ==
+                        ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                if (canOpenAdPreferences) options.add("Preferências de anúncios")
+
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Privacidade")
+                    .setItems(options.toTypedArray()) { _, which ->
+                        if (which == 0) {
+                            startActivity(Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://isabelaugustogames.github.io/sobre-angola/")
+                            ))
+                        } else if (which == 1 && canOpenAdPreferences) {
+                            UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) {
+                                initializeAdsIfAllowed()
+                            }
+                        }
+                    }
+                    .setNegativeButton("Fechar", null)
+                    .show()
             }
         }
         root.addView(privacyOptionsButton, LinearLayout.LayoutParams(
