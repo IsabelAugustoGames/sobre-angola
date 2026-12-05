@@ -45,7 +45,6 @@ class MainActivity : Activity() {
     private var ttsReady = false
     private var pendingSpeech: Pair<String, Boolean>? = null
     private lateinit var consentInformation: ConsentInformation
-    private lateinit var privacyOptionsButton: Button
     private var adsInitialized = false
 
     companion object {
@@ -88,40 +87,6 @@ class MainActivity : Activity() {
             dp(50)
         ))
 
-        privacyOptionsButton = Button(this).apply {
-            text = "Privacidade"
-            visibility = View.VISIBLE
-            setOnClickListener {
-                val options = mutableListOf("Política de Privacidade")
-                val canOpenAdPreferences =
-                    ::consentInformation.isInitialized &&
-                    consentInformation.privacyOptionsRequirementStatus ==
-                        ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-                if (canOpenAdPreferences) options.add("Preferências de anúncios")
-
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Privacidade")
-                    .setItems(options.toTypedArray()) { _, which ->
-                        if (which == 0) {
-                            startActivity(Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("https://isabelaugustogames.github.io/sobre-angola/")
-                            ))
-                        } else if (which == 1 && canOpenAdPreferences) {
-                            UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) {
-                                initializeAdsIfAllowed()
-                            }
-                        }
-                    }
-                    .setNegativeButton("Fechar", null)
-                    .show()
-            }
-        }
-        root.addView(privacyOptionsButton, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(42)
-        ))
-
         gameView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -131,6 +96,7 @@ class MainActivity : Activity() {
             webChromeClient = WebChromeClient()
             webViewClient = WebViewClient()
             addJavascriptInterface(AdsBridge(), "AndroidAds")
+            addJavascriptInterface(PrivacyBridge(), "AndroidPrivacy")
             addJavascriptInterface(VoiceBridge(), "AndroidVoice")
             addJavascriptInterface(ExitBridge(), "AndroidExit")
         }
@@ -179,23 +145,14 @@ class MainActivity : Activity() {
             this,
             parameters,
             {
-                updatePrivacyOptionsButton()
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
                     initializeAdsIfAllowed()
                 }
             },
             {
-                updatePrivacyOptionsButton()
                 initializeAdsIfAllowed()
             }
         )
-    }
-
-    private fun updatePrivacyOptionsButton() {
-        if (!::privacyOptionsButton.isInitialized) return
-        // O acesso à política de privacidade permanece sempre disponível.
-        // As preferências de anúncios só aparecem no menu quando o UMP as exige.
-        privacyOptionsButton.visibility = View.VISIBLE
     }
 
     private fun initializeAdsIfAllowed() {
@@ -290,6 +247,39 @@ class MainActivity : Activity() {
 
     inner class ExitBridge {
         @JavascriptInterface fun closeApp() { runOnUiThread { finish() } }
+    }
+
+    inner class PrivacyBridge {
+        @JavascriptInterface
+        fun isAdPreferencesRequired(): Boolean {
+            return ::consentInformation.isInitialized &&
+                consentInformation.privacyOptionsRequirementStatus ==
+                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        }
+
+        @JavascriptInterface
+        fun openPolicy() {
+            runOnUiThread {
+                startActivity(Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://isabelaugustogames.github.io/sobre-angola/")
+                ))
+            }
+        }
+
+        @JavascriptInterface
+        fun showAdPreferences() {
+            runOnUiThread {
+                if (::consentInformation.isInitialized &&
+                    consentInformation.privacyOptionsRequirementStatus ==
+                        ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                ) {
+                    UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) {
+                        initializeAdsIfAllowed()
+                    }
+                }
+            }
+        }
     }
 
     inner class AdsBridge {
