@@ -215,11 +215,17 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math
 const CAT_ICONS=['🏛️','🗺️','💃','🎤','🍲','⚽','💬','📺','⚖️','🦌'];
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.cat)));
 $('artPlay').onclick=()=>start(null);
-$('settingsBtn').onclick=()=>{openModal('Definições',settingMarkup());$('voiceSetting').onchange=e=>{voiceOn=e.target.checked;localStorage.setItem('sobreAngolaVoice',String(voiceOn));if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};$('effectSetting').onchange=e=>{effectsOn=e.target.checked;localStorage.setItem('sobreAngolaEffects',String(effectsOn));};};
+$('settingsBtn').onclick=()=>{
+ openModal('Definições',settingMarkup());
+ $('voiceSetting').onchange=e=>{voiceOn=e.target.checked;localStorage.setItem('sobreAngolaVoice',String(voiceOn));if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};
+ $('effectSetting').onchange=e=>{effectsOn=e.target.checked;localStorage.setItem('sobreAngolaEffects',String(effectsOn));};
+ document.querySelectorAll('[data-settings-action]').forEach(b=>b.onclick=()=>{const action=b.dataset.settingsAction;if(action==='records')showRecords();if(action==='about')openAbout();if(action==='exit')openExit();});
+};
 $('recordsBtn').onclick=showRecords;
-
-$('aboutBtn').onclick=()=>openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>`);
-voiceOn=localStorage.getItem('sobreAngolaVoice')!=='false';effectsOn=localStorage.getItem('sobreAngolaEffects')!=='false';refreshMasteryFrames();
+$('galleryBtn').onclick=showAchievementsGallery;
+$('aboutBtn').onclick=()=>$('settingsBtn').click();
+$('exitBtn').onclick=()=>$('settingsBtn').click();
+voiceOn=localStorage.getItem('sobreAngolaVoice')!=='false';effectsOn=localStorage.getItem('sobreAngolaEffects')!=='false';refreshMasteryFrames();refreshAchievementSummary();
 function start(cat){selectedCategory=cat;roundCorrectIds=[];lastCorrectPosition=-1;let pool=BANK.filter(q=>!cat||q.category===cat);round=shuffle(pool).slice(0,10);index=0;score=0;correctCount=0;wrongCount=0;currentStreak=0;bestRoundStreak=0;helpUses={fifty:0,skip:0,time:0};$('helpNotice').textContent='';$('adNotice').textContent='';$('artScore').textContent=totalScore;show('gameScreen');renderQuestion();}
 function speak(text){if(!voiceOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.speak==='function'){window.AndroidVoice.speak(String(text));return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;speechSynthesis.speak(u);}
 function playEffect(ok){if(!effectsOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.playEffect==='function'){window.AndroidVoice.playEffect(!!ok);return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?740:220;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.23);o.onended=()=>c.close();}catch(e){}}
@@ -233,7 +239,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function choose(i){if(locked)return;clearInterval(timerId);locked=true;let q=round[index],opts=[...$('answers').children],correct=q._opts.findIndex(x=>x.correct);if(i===correct){roundCorrectIds.push({id:q.id,category:q.category});opts[i].classList.add('correct');$('feedback').textContent='✓ Resposta certa!';score+=index<8?10:index===8?15:20;correctCount++;currentStreak++;bestRoundStreak=Math.max(bestRoundStreak,currentStreak);speak('Resposta certa');playEffect(true);}else{opts[i].classList.add('wrong');$('feedback').textContent='✕ Resposta errada!';wrongCount++;currentStreak=0;opts.forEach((b,j)=>{if(j===correct)b.classList.add('correct');});speak('Resposta errada');playEffect(false);}opts.forEach(b=>b.disabled=true);$('artScore').textContent=totalScore+score;setTimeout(next,1250);}
 function timeout(){if(locked)return;locked=true;wrongCount++;currentStreak=0;$('feedback').textContent='Tempo esgotado!';speak('Tempo esgotado');playEffect(false);[...$('answers').children].forEach(b=>b.disabled=true);setTimeout(next,1200);}
 function next(){index++;if(index>=10){finish();return;}renderQuestion();}
-function finish(){clearInterval(timerId);const newMasteries=commitCategoryMastery();totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');if(newMasteries.length){const items=newMasteries.map(x=>`<p style="margin:10px 0;padding:10px;border:1px solid #d9b35b;border-radius:10px;background:#fff8e7"><b>${x.title}</b><br><small>Categoria dominada: ${x.category}</small></p>`).join('');openModal(newMasteries.length===1?'Nova conquista!':'Novas conquistas!',`<p>Concluíste todas as perguntas destas categorias correctamente. As tuas molduras já estão activas no menu!</p>${items}`);}}
+function finish(){clearInterval(timerId);const newMasteries=commitCategoryMastery();totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();const newCumulative=collectCumulativeAchievements();refreshAchievementSummary();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?'Terminaste a categoria '+selectedCategory+'.':'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');queueAndShowAchievements(newMasteries,newCumulative);}
 // Integração preparada para um fornecedor de anúncios. Sem SDK configurado, nenhum anúncio é simulado nem contado como visto.
 let adCallbackSequence=0;const adCallbacks={};
 window.__sobreAngolaAdResult=(id,ok)=>{const resolve=adCallbacks[id];if(resolve){delete adCallbacks[id];resolve(ok===true);}};
@@ -276,7 +282,6 @@ $('fiftyBtn').onclick=()=>useHelp('fifty');
 $('skipBtn').onclick=()=>useHelp('skip');
 $('timeBtn').onclick=()=>useHelp('time');
 $('backMenuBtn').onclick=()=>{clearInterval(timerId);if('speechSynthesis'in window)speechSynthesis.cancel();show('menuScreen');};
-$('exitBtn').onclick=()=>openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='confirmExitBtn'){if(window.AndroidExit&&AndroidExit.closeApp){AndroidExit.closeApp();}else{closeModal();}}if(e.target&&e.target.id==='cancelExitBtn'){closeModal();}});
 async function continueAfterInterstitial(action){
  const completed=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0);
@@ -314,7 +319,7 @@ $('menuBtn').onclick=()=>continueAfterInterstitial(()=>show('menuScreen'));
    const target=ready?100:staged;
    current=Math.max(current,Math.min(target,current+1));
    fill.style.width=current+'%'; percent.textContent=current+'%';
-   if(ready&&current>=100){finished=true;setTimeout(()=>{splash.hidden=true;document.body.style.overflow='hidden';},180);return;}
+   if(ready&&current>=100){finished=true;setTimeout(()=>{splash.hidden=true;document.body.style.overflow='hidden';setTimeout(showPendingAchievements,250);},180);return;}
    requestAnimationFrame(tick);
  }
  if(document.readyState!=='complete')window.addEventListener('load',()=>{assetReady=assetReady||animal.complete;},{once:true});
