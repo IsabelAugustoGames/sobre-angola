@@ -137,10 +137,77 @@ let gameStats={...DEFAULT_STATS,...JSON.parse(localStorage.getItem('sobreAngolaS
 const $=id=>document.getElementById(id);
 function saveStats(){localStorage.setItem('sobreAngolaStats',JSON.stringify(gameStats));}
 function openModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('infoModal').classList.add('open');document.body.style.overflow='hidden';}
-function closeModal(){$('infoModal').classList.remove('open');document.body.style.overflow='auto';}
+let pendingAchievementDialog=false;
+function closeModal(){$('infoModal').classList.remove('open');document.body.style.overflow='auto';if(pendingAchievementDialog){localStorage.removeItem('sobreAngolaPendingAchievements');pendingAchievementDialog=false;}}
 $('modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});$('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))closeModal();});
-function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p>`;}
+function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p><div class="setting-row"><b>Recordes</b><button class="modal-action" data-settings-action="records">Abrir</button></div><div class="setting-row"><b>Sobre o jogo</b><button class="modal-action" data-settings-action="about">Abrir</button></div><div class="setting-row"><b>Sair do jogo</b><button class="modal-action" data-settings-action="exit">Sair</button></div>`;}
 function showRecords(){const accuracy=(gameStats.correct+gameStats.wrong)?Math.round(gameStats.correct/(gameStats.correct+gameStats.wrong)*100):0;openModal('Recordes',`<div class="stats-grid"><div class="stat"><strong>${gameStats.bestScore}</strong><span>Melhor pontuação numa ronda</span></div><div class="stat"><strong>${gameStats.games}</strong><span>Partidas concluídas</span></div><div class="stat"><strong>${gameStats.correct}</strong><span>Respostas certas</span></div><div class="stat"><strong>${gameStats.wrong}</strong><span>Respostas erradas ou esgotadas</span></div><div class="stat"><strong>${accuracy}%</strong><span>Precisão de respostas</span></div><div class="stat"><strong>${gameStats.bestStreak}</strong><span>Maior sequência certa</span></div></div><p><b>Data do melhor resultado:</b> ${gameStats.bestDate}</p><p><b>Pontos acumulados:</b> ${gameStats.totalPoints}</p>`);}
+
+const MEDAL_TIERS=[
+ {key:'bronze',name:'Medalha de Bronze',short:'Bronze',points:1000,icon:'🥉'},
+ {key:'silver',name:'Medalha de Prata',short:'Prata',points:3000,icon:'🥈'},
+ {key:'gold',name:'Medalha de Ouro',short:'Ouro',points:6000,icon:'🥇'},
+ {key:'diamond',name:'Medalha de Diamante',short:'Diamante',points:10000,icon:'💎'},
+ {key:'platinum',name:'Medalha Máxima',short:'Platina',points:15000,icon:'👑'}
+];
+const TROPHY_TIERS=[
+ {key:'first',name:'Primeira Vitória',matches:1,icon:'🏆'},
+ {key:'persistent',name:'Troféu da Persistência',matches:10,icon:'🛡️'},
+ {key:'connoisseur',name:'Conhecedor de Angola',matches:25,icon:'🏅'},
+ {key:'legend',name:'Lenda das Partidas',matches:50,icon:'👑'}
+];
+function completedMatches(){return Number(localStorage.getItem('sobreAngolaCompletedMatches')||0);}
+function currentMedal(){return [...MEDAL_TIERS].reverse().find(x=>gameStats.totalPoints>=x.points)||null;}
+function currentTrophy(){return [...TROPHY_TIERS].reverse().find(x=>completedMatches()>=x.matches)||null;}
+function refreshAchievementSummary(){
+ const medal=currentMedal(),trophy=currentTrophy(),el=$('achievementSummary');if(!el)return;
+ el.textContent=(medal?medal.icon+' '+medal.short:'Sem medalha')+' • '+(trophy?trophy.icon+' '+trophy.name:'Primeiro troféu por conquistar');
+}
+function showAchievementsGallery(){
+ const points=gameStats.totalPoints,matches=completedMatches();
+ const medals=MEDAL_TIERS.map(x=>{
+  const ok=points>=x.points;
+  return '<div class="achievement-card '+(ok?'unlocked':'')+'"><div class="achievement-symbol">'+(ok?x.icon:'🔒')+'</div><div class="achievement-name">'+(ok?x.name:'Medalha por conquistar')+'</div><div class="achievement-detail">'+(ok?'Conquistada!':'Requisito: '+x.points.toLocaleString('pt-PT')+' pontos acumulados')+'</div></div>';
+ }).join('');
+ const trophies=TROPHY_TIERS.map(x=>{
+  const ok=matches>=x.matches;
+  return '<div class="achievement-card '+(ok?'unlocked':'')+'"><div class="achievement-symbol">'+(ok?x.icon:'🔒')+'</div><div class="achievement-name">'+(ok?x.name:'Troféu por conquistar')+'</div><div class="achievement-detail">'+(ok?'Conquistado!':'Requisito: '+x.matches+' partidas concluídas')+'</div></div>';
+ }).join('');
+ const categories=CATEGORIES.map((item,i)=>{
+  const cat=item[0],total=BANK.filter(q=>q.category===cat).length;
+  const ids=[...new Set((categoryMastery[cat]?.ids||[]).filter(id=>BANK.some(q=>q.id===id&&q.category===cat)))];
+  const pct=total?Math.min(100,Math.round(ids.length/total*100)):0;
+  const unlocked=!!categoryMastery[cat]?.unlocked||pct>=100;
+  return '<div class="achievement-card '+(unlocked?'unlocked':'')+'"><div class="achievement-symbol">'+(CAT_ICONS[i]||'🏅')+'</div><div class="achievement-name">'+CATEGORY_TITLES[cat]+'</div><div class="achievement-detail">'+cat+'<br>'+(unlocked?'Título conquistado':'Progresso: '+pct+'%')+'</div><div class="achievement-progress"><span style="width:'+pct+'%"></span></div></div>';
+ }).join('');
+ openModal('Galeria de Conquistas','<p class="gallery-note">As conquistas ficam guardadas neste dispositivo. Pontos acumulados: <b>'+points.toLocaleString('pt-PT')+'</b> · Partidas concluídas: <b>'+matches+'</b></p><section class="gallery-section"><h3>Medalhas</h3><div class="achievement-grid">'+medals+'</div></section><section class="gallery-section"><h3>Troféus</h3><div class="achievement-grid">'+trophies+'</div></section><section class="gallery-section"><h3>Títulos das categorias</h3><p class="gallery-note">O progresso mostra percentagem, sem revelar a quantidade de perguntas.</p><div class="achievement-grid">'+categories+'</div></section>');
+}
+function collectCumulativeAchievements(){
+ const saved=JSON.parse(localStorage.getItem('sobreAngolaAchievementUnlocks')||'[]');
+ const unlocked=new Set(saved),fresh=[];
+ MEDAL_TIERS.forEach(x=>{if(gameStats.totalPoints>=x.points&&!unlocked.has('medal:'+x.key)){unlocked.add('medal:'+x.key);fresh.push({kind:'Medalha',name:x.name,icon:x.icon});}});
+ TROPHY_TIERS.forEach(x=>{if(completedMatches()>=x.matches&&!unlocked.has('trophy:'+x.key)){unlocked.add('trophy:'+x.key);fresh.push({kind:'Troféu',name:x.name,icon:x.icon});}});
+ localStorage.setItem('sobreAngolaAchievementUnlocks',JSON.stringify([...unlocked]));
+ return fresh;
+}
+function queueAndShowAchievements(categoryItems=[],cumulativeItems=[]){
+ const fresh=[...cumulativeItems,...categoryItems.map(x=>({kind:'Título de categoria',name:x.title,icon:'🏅',category:x.category}))];
+ if(!fresh.length){refreshAchievementSummary();return;}
+ const pending=JSON.parse(localStorage.getItem('sobreAngolaPendingAchievements')||'[]');
+ localStorage.setItem('sobreAngolaPendingAchievements',JSON.stringify([...pending,...fresh]));
+ showPendingAchievements();
+}
+function showPendingAchievements(){
+ const pending=JSON.parse(localStorage.getItem('sobreAngolaPendingAchievements')||'[]');
+ if(!pending.length)return;
+ pendingAchievementDialog=true;
+ const items=pending.map(x=>'<div class="achievement-card unlocked" style="margin:8px 0"><div class="achievement-symbol">'+(x.icon||'🏅')+'</div><div class="achievement-name">'+x.name+'</div><div class="achievement-detail">'+x.kind+(x.category?' · '+x.category:'')+'</div></div>').join('');
+ openModal(pending.length===1?'Nova conquista!':'Novas conquistas!','<p>Parabéns! A tua conquista foi guardada permanentemente.</p>'+items+'<button class="modal-action" id="achievementContinue">Continuar</button>');
+ $('achievementContinue').onclick=closeModal;
+}
+function openAbout(){openModal('Sobre o Jogo','<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>');}
+function openExit(){openModal('Sair do jogo','<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>');}
+
 
 const screens=['menuScreen','gameScreen','resultScreen'];
 function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));document.body.style.overflow=(id==='menuScreen'?'hidden':'hidden');window.scrollTo(0,0);}
