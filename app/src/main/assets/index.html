@@ -206,7 +206,13 @@ function showPendingAchievements(){
  openModal(pending.length===1?'Nova conquista!':'Novas conquistas!','<p>Parabéns! A tua conquista foi guardada permanentemente.</p>'+items+'<button class="modal-action" id="achievementContinue">Continuar</button>');
  $('achievementContinue').onclick=closeModal;
 }
-function openAbout(){openModal('Sobre o Jogo','<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>');}
+function openAbout(){
+ const adPreferencesRequired=typeof AndroidPrivacy!=='undefined'&&AndroidPrivacy.isAdPreferencesRequired();
+ const privacyActions='<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px"><button class="modal-action" id="privacyPolicyBtn">Política de Privacidade</button>'+(adPreferencesRequired?'<button class="modal-action" id="adPreferencesBtn">Preferências de anúncios</button>':'')+'</div>';
+ openModal('Sobre o Jogo','<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>'+privacyActions);
+ $('privacyPolicyBtn').onclick=()=>{if(typeof AndroidPrivacy!=='undefined')AndroidPrivacy.openPolicy();};
+ if(adPreferencesRequired)$('adPreferencesBtn').onclick=()=>AndroidPrivacy.showAdPreferences();
+}
 function openExit(){openModal('Sair do jogo','<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>');}
 
 
