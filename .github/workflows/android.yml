@@ -64,3 +64,5 @@ jobs:
             app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
+
+# Compilação 0.32.0: rodapé da Política de Privacidade no menu principal.
