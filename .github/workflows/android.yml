@@ -2,7 +2,7 @@ name: Compilar Android (APK de teste e AAB)
 
 on:
   push:
-    branches: [ "main", "teste-correcao-build29-30", "experiencia-molduras-categorias-2026-12-04" ]
+    branches: [ "main", "teste-correcao-build29-30", "experiencia-molduras-categorias-2026-12-04", "ajustes-menu-galeria-definicoes-2026-12-05" ]
   workflow_dispatch:
 
 jobs:
