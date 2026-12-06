@@ -130,7 +130,7 @@ const CAT_ICONS=['🏛️','🗺️','💃','🎤','🍲','⚽','💬','📺','�
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.cat)));
 $('artPlay').onclick=()=>start(null);
 function openAbout(){openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>`);}
-function openExitConfirmation(){openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);}
+function openExitConfirmation(){openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);$('cancelExitBtn').onclick=()=>openModal('Definições',settingMarkup());$('confirmExitBtn').onclick=()=>{if(window.AndroidExit&&AndroidExit.closeApp)AndroidExit.closeApp();else closeModal();};}
 function bindSettingsActions(){
  $('settingsAboutBtn').onclick=openAbout;
  $('settingsExitBtn').onclick=openExitConfirmation;
