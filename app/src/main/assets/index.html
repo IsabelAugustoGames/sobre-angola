@@ -36,9 +36,12 @@
 
 
 /* Galeria: acrescentada sobre a arte original; a imagem principal permanece intacta. */
-.menu-gallery-patch{position:absolute;left:47%;top:88.7%;width:53%;height:11.3%;background:linear-gradient(180deg,rgba(10,31,24,.96),rgba(7,22,20,.99));border-top:1px solid rgba(244,196,0,.65);z-index:2;pointer-events:none}
-.menu-gallery-button{position:absolute;z-index:4;left:69%;top:89.2%;width:23%;height:10.5%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(10px,3vw,13px);font-weight:900;text-shadow:0 2px 3px #000}
-.menu-gallery-icon{width:clamp(27px,8vw,36px);height:clamp(27px,8vw,36px);display:grid;place-items:center;border:2px solid #f4c400;border-radius:9px;background:linear-gradient(145deg,#e7b82b,#80500a);color:#fff;font-size:clamp(20px,6vw,28px);line-height:1;box-shadow:0 2px 5px #0009}
+.menu-gallery-patch{position:absolute;left:47%;top:88.7%;width:53%;height:11.3%;background:#071614;opacity:1;border-top:2px solid #f4c400;z-index:2;pointer-events:none}
+.menu-gallery-button{position:absolute;z-index:4;left:65%;top:88.9%;width:22%;height:11%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:clamp(10px,3vw,13px);font-weight:950;text-shadow:0 2px 3px #000}
+.menu-gallery-icon{width:clamp(43px,12vw,54px);height:clamp(43px,12vw,54px);display:grid;place-items:center;border:2px solid #f4c400;border-radius:12px;background:linear-gradient(145deg,#e7b82b,#80500a);color:#fff;font-size:clamp(29px,8vw,36px);line-height:1;box-shadow:0 2px 5px #0009}
+.menu-achievement{position:absolute;z-index:4;top:89.1%;height:10.7%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;text-shadow:0 2px 3px #000;font-size:clamp(8px,2.2vw,10px);font-weight:900;white-space:nowrap}
+.menu-achievement.show{display:flex}.menu-achievement .award-symbol{font-size:clamp(30px,8.5vw,42px);line-height:1.05;filter:drop-shadow(0 2px 3px #000)}
+#menuTrophyBadge{left:48%;width:15%}#menuMedalBadge{left:87%;width:12%}
 .gallery-screen{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(160deg,#101e2b,#173b38 58%,#0b1719);color:#fff;padding:0 0 28px}
 .gallery-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(90deg,#9c171e,#d3262d);border-bottom:3px solid #f4c400;box-shadow:0 4px 12px #0006}
 .gallery-header h2{margin:0;font-size:21px}.gallery-header p{margin:2px 0 0;font-size:12px;opacity:.9}
@@ -86,7 +89,9 @@
   <button class="hotspot" style="left:7%;top:90%;width:17%;height:9.5%" aria-label="Definições" id="settingsBtn"></button>
   <button class="hotspot" style="left:28%;top:90%;width:17%;height:9.5%" aria-label="Recordes" id="recordsBtn"></button>
   <div class="menu-gallery-patch" aria-hidden="true"></div>
+  <div class="menu-achievement" id="menuTrophyBadge" aria-label="Troféu conquistado"><span class="award-symbol" id="menuTrophySymbol">🏆</span><span>Troféu</span></div>
   <button class="menu-gallery-button" id="galleryBtn" aria-label="Galeria"><span class="menu-gallery-icon">▧</span><span>Galeria</span></button>
+  <div class="menu-achievement" id="menuMedalBadge" aria-label="Medalha conquistada"><span class="award-symbol" id="menuMedalSymbol">🥉</span><span>Medalha</span></div>
  </div>
 </section>
 <section id="gameScreen" class="screen"><div class="panel"><div class="game-head"><span id="roundText">PERGUNTA 1 DE 10</span><span class="timer" id="timer">15 s</span></div><div class="track"><span id="progress"></span></div><h2 class="question" id="question"></h2><div id="answers" class="answers"></div><p id="feedback" class="feedback" aria-live="polite"></p><div class="helps"><button class="help" id="fiftyBtn">Eliminar 2 respostas</button><button class="help" id="skipBtn">Saltar pergunta</button><button class="help" id="timeBtn">Aumentar tempo (+15 s)</button></div><p class="toast" id="helpNotice" aria-live="polite"></p></div><button class="back" id="backMenuBtn">← Voltar ao menu</button></section>
@@ -124,7 +129,7 @@ function settingMarkup(){return `<div class="setting-row"><label for="voiceSetti
 function showRecords(){const accuracy=(gameStats.correct+gameStats.wrong)?Math.round(gameStats.correct/(gameStats.correct+gameStats.wrong)*100):0;openModal('Recordes',`<div class="stats-grid"><div class="stat"><strong>${gameStats.bestScore}</strong><span>Melhor pontuação numa ronda</span></div><div class="stat"><strong>${gameStats.games}</strong><span>Partidas concluídas</span></div><div class="stat"><strong>${gameStats.correct}</strong><span>Respostas certas</span></div><div class="stat"><strong>${gameStats.wrong}</strong><span>Respostas erradas ou esgotadas</span></div><div class="stat"><strong>${accuracy}%</strong><span>Precisão de respostas</span></div><div class="stat"><strong>${gameStats.bestStreak}</strong><span>Maior sequência certa</span></div></div><p><b>Data do melhor resultado:</b> ${gameStats.bestDate}</p><p><b>Pontos acumulados:</b> ${gameStats.totalPoints}</p>`);}
 
 const screens=['menuScreen','gameScreen','resultScreen','galleryScreen'];
-function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));document.body.style.overflow=(id==='menuScreen'?'hidden':'hidden');window.scrollTo(0,0);}
+function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));document.body.style.overflow='hidden';if(id==='menuScreen')renderMenuAchievements();window.scrollTo(0,0);}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const CAT_ICONS=['🏛️','🗺️','💃','🎤','🍲','⚽','💬','📺','⚖️','🦌'];
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.cat)));
@@ -139,6 +144,16 @@ $('settingsBtn').onclick=()=>{openModal('Definições',settingMarkup());bindSett
 $('recordsBtn').onclick=showRecords;
 $('galleryBtn').onclick=openGallery;
 $('galleryBackBtn').onclick=()=>show('menuScreen');
+function renderMenuAchievements(){
+ const trophyUnlocked=gameStats.games>=1;
+ const medalLevels=[['Platina',15000,'🏅'],['Diamante',10000,'💎'],['Ouro',6000,'🥇'],['Prata',3000,'🥈'],['Bronze',1000,'🥉']];
+ const medal=medalLevels.find(([,points])=>gameStats.totalPoints>=points);
+ $('menuTrophyBadge').classList.toggle('show',trophyUnlocked);
+ $('menuMedalBadge').classList.toggle('show',!!medal);
+ if(medal)$('menuMedalSymbol').textContent=medal[2];
+ $('menuTrophyBadge').setAttribute('aria-label',trophyUnlocked?'Troféu conquistado':'');
+ $('menuMedalBadge').setAttribute('aria-label',medal?`Medalha ${medal[0]} conquistada`:'');
+}
 function renderGallery(){
  const medals=[['Bronze',1000,'🥉'],['Prata',3000,'🥈'],['Ouro',6000,'🥇'],['Diamante',10000,'💎'],['Platina',15000,'🏅']];
  const trophies=[['Primeira partida',1,'🏆'],['10 partidas',10,'🏆'],['25 partidas',25,'🏆'],['50 partidas',50,'🏆']];
@@ -163,7 +178,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function choose(i){if(locked)return;clearInterval(timerId);locked=true;let q=round[index],opts=[...$('answers').children],correct=q._opts.findIndex(x=>x.correct);if(i===correct){opts[i].classList.add('correct');$('feedback').textContent='✓ Resposta certa!';score+=index<8?10:index===8?15:20;correctCount++;currentStreak++;bestRoundStreak=Math.max(bestRoundStreak,currentStreak);speak('Resposta certa');playEffect(true);}else{opts[i].classList.add('wrong');$('feedback').textContent='✕ Resposta errada!';wrongCount++;currentStreak=0;opts.forEach((b,j)=>{if(j===correct)b.classList.add('correct');});speak('Resposta errada');playEffect(false);}opts.forEach(b=>b.disabled=true);$('artScore').textContent=totalScore+score;setTimeout(next,1250);}
 function timeout(){if(locked)return;locked=true;wrongCount++;currentStreak=0;$('feedback').textContent='Tempo esgotado!';speak('Tempo esgotado');playEffect(false);[...$('answers').children].forEach(b=>b.disabled=true);setTimeout(next,1200);}
 function next(){index++;if(index>=10){finish();return;}renderQuestion();}
-function finish(){clearInterval(timerId);totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');}
+function finish(){clearInterval(timerId);totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();renderMenuAchievements();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');}
 // Integração preparada para um fornecedor de anúncios. Sem SDK configurado, nenhum anúncio é simulado nem contado como visto.
 let adCallbackSequence=0;const adCallbacks={};
 window.__sobreAngolaAdResult=(id,ok)=>{const resolve=adCallbacks[id];if(resolve){delete adCallbacks[id];resolve(ok===true);}};
