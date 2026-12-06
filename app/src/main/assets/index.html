@@ -34,6 +34,25 @@
 @media (orientation:landscape){#introSplash{padding-top:10px;padding-bottom:10px;gap:6px}.intro-brand{margin-top:0;gap:4px}.intro-title{font-size:clamp(2.2rem,7vh,3.4rem)}.intro-subtitle{font-size:clamp(1.1rem,4vh,1.65rem)}.intro-antelope{height:min(42vh,210px);width:min(65%,440px)}.intro-loading{margin-bottom:0;width:min(42%,210px)}}
 @media(prefers-reduced-motion:reduce){.intro-fill{transition:none}}
 
+
+/* Galeria: acrescentada sobre a arte original; a imagem principal permanece intacta. */
+.menu-gallery-patch{position:absolute;left:47%;top:88.7%;width:53%;height:11.3%;background:linear-gradient(180deg,rgba(10,31,24,.96),rgba(7,22,20,.99));border-top:1px solid rgba(244,196,0,.65);z-index:2;pointer-events:none}
+.menu-gallery-button{position:absolute;z-index:4;left:69%;top:89.2%;width:23%;height:10.5%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(10px,3vw,13px);font-weight:900;text-shadow:0 2px 3px #000}
+.menu-gallery-icon{width:clamp(27px,8vw,36px);height:clamp(27px,8vw,36px);display:grid;place-items:center;border:2px solid #f4c400;border-radius:9px;background:linear-gradient(145deg,#e7b82b,#80500a);color:#fff;font-size:clamp(20px,6vw,28px);line-height:1;box-shadow:0 2px 5px #0009}
+.gallery-screen{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(160deg,#101e2b,#173b38 58%,#0b1719);color:#fff;padding:0 0 28px}
+.gallery-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(90deg,#9c171e,#d3262d);border-bottom:3px solid #f4c400;box-shadow:0 4px 12px #0006}
+.gallery-header h2{margin:0;font-size:21px}.gallery-header p{margin:2px 0 0;font-size:12px;opacity:.9}
+.gallery-back{width:40px;height:40px;border:2px solid #f4c400;border-radius:50%;background:#171717;color:#fff;font-size:24px}
+.gallery-content{padding:16px;max-width:760px;margin:auto}.gallery-group{margin:0 0 24px}.gallery-group h3{margin:0 0 4px;color:#f7d35c;font-size:19px}.gallery-intro{margin:0 0 12px;color:#d5dfdc;font-size:13px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.achievement-card{min-height:118px;padding:12px 8px;border:2px solid #a77b35;border-radius:15px;background:linear-gradient(145deg,#344d4a,#182b2b);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 0 0 2px #f4c40022,0 4px 10px #0005}
+.achievement-card.unlocked{border-color:#f4c400;background:linear-gradient(145deg,#66501d,#263c32)}
+.achievement-symbol{font-size:35px;line-height:1.2;filter:drop-shadow(0 2px 2px #0008)}.achievement-name{font-weight:900;font-size:14px;margin-top:5px}.achievement-requirement{font-size:12px;color:#e5e1d3;margin-top:3px}
+.category-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.category-frame{min-height:108px;padding:12px 8px;border:3px double var(--frame-color);border-radius:7px;background:linear-gradient(145deg,#fff8e6,#e5d5ad);color:#211d16;text-align:center;box-shadow:inset 0 0 0 3px #ffffff88,0 4px 10px #0005}
+.category-frame .category-icon{font-size:29px;display:block}.category-frame strong{display:block;font-size:12px;line-height:1.25;margin-top:5px}.category-frame small{display:block;font-size:10px;margin-top:4px;color:#655b4b}
+@media(min-width:560px){.achievement-grid,.category-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style></head><body>
 <div id="introSplash" role="status" aria-label="A iniciar Sobre Angola — Responde se Sabes!">
   <div class="intro-brand">
@@ -66,12 +85,20 @@
   <button class="hotspot" style="left:24%;top:78.5%;width:52%;height:11.5%" aria-label="Jogar agora: perguntas aleatórias" id="artPlay"></button>
   <button class="hotspot" style="left:7%;top:90%;width:17%;height:9.5%" aria-label="Definições" id="settingsBtn"></button>
   <button class="hotspot" style="left:28%;top:90%;width:17%;height:9.5%" aria-label="Recordes" id="recordsBtn"></button>
-  <button class="hotspot" style="left:49%;top:90%;width:17%;height:9.5%" aria-label="Sobre o jogo" id="aboutBtn"></button>
-  <button class="hotspot" style="left:70%;top:90%;width:20%;height:9.5%" aria-label="Sair" id="exitBtn"></button>
+  <div class="menu-gallery-patch" aria-hidden="true"></div>
+  <button class="menu-gallery-button" id="galleryBtn" aria-label="Galeria"><span class="menu-gallery-icon">▧</span><span>Galeria</span></button>
  </div>
 </section>
 <section id="gameScreen" class="screen"><div class="panel"><div class="game-head"><span id="roundText">PERGUNTA 1 DE 10</span><span class="timer" id="timer">15 s</span></div><div class="track"><span id="progress"></span></div><h2 class="question" id="question"></h2><div id="answers" class="answers"></div><p id="feedback" class="feedback" aria-live="polite"></p><div class="helps"><button class="help" id="fiftyBtn">Eliminar 2 respostas</button><button class="help" id="skipBtn">Saltar pergunta</button><button class="help" id="timeBtn">Aumentar tempo (+15 s)</button></div><p class="toast" id="helpNotice" aria-live="polite"></p></div><button class="back" id="backMenuBtn">← Voltar ao menu</button></section>
 <section id="resultScreen" class="screen"><div class="panel result"><div style="font-size:35px">🏆</div><h2>Ronda concluída!</h2><div class="points" id="roundPoints">0</div><p id="resultMessage"></p><button class="primary" id="againBtn">Jogar novamente</button><br><button class="back" id="menuBtn">Voltar ao menu</button><p id="adNotice" class="feedback" aria-live="polite"></p></div></section>
+<section id="galleryScreen" class="screen gallery-screen" aria-label="Galeria de conquistas">
+ <header class="gallery-header"><button class="gallery-back" id="galleryBackBtn" aria-label="Voltar ao menu">←</button><div><h2>Galeria de Angola</h2><p>As tuas conquistas e categorias</p></div></header>
+ <div class="gallery-content">
+  <section class="gallery-group"><h3>Medalhas</h3><p class="gallery-intro">Conquista medalhas ao acumular pontos.</p><div class="achievement-grid" id="medalGrid"></div></section>
+  <section class="gallery-group"><h3>Troféus</h3><p class="gallery-intro">Completa partidas para receber troféus.</p><div class="achievement-grid" id="trophyGrid"></div></section>
+  <section class="gallery-group"><h3>Galerias das categorias</h3><p class="gallery-intro">Cada tema tem a sua moldura e identidade.</p><div class="category-gallery-grid" id="categoryGalleryGrid"></div></section>
+ </div>
+</section>
 <footer class="footer">Orgulho de Angola <b style="color:var(--red)">★</b></footer>
 </main>
 
@@ -93,19 +120,35 @@ function saveStats(){localStorage.setItem('sobreAngolaStats',JSON.stringify(game
 function openModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('infoModal').classList.add('open');document.body.style.overflow='hidden';}
 function closeModal(){$('infoModal').classList.remove('open');document.body.style.overflow='auto';}
 $('modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});$('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))closeModal();});
-function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p>`;}
+function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p><hr><button class="modal-action" id="settingsAboutBtn">ⓘ Sobre o jogo</button><button class="modal-action" id="settingsExitBtn">↪ Sair do jogo</button>`;}
 function showRecords(){const accuracy=(gameStats.correct+gameStats.wrong)?Math.round(gameStats.correct/(gameStats.correct+gameStats.wrong)*100):0;openModal('Recordes',`<div class="stats-grid"><div class="stat"><strong>${gameStats.bestScore}</strong><span>Melhor pontuação numa ronda</span></div><div class="stat"><strong>${gameStats.games}</strong><span>Partidas concluídas</span></div><div class="stat"><strong>${gameStats.correct}</strong><span>Respostas certas</span></div><div class="stat"><strong>${gameStats.wrong}</strong><span>Respostas erradas ou esgotadas</span></div><div class="stat"><strong>${accuracy}%</strong><span>Precisão de respostas</span></div><div class="stat"><strong>${gameStats.bestStreak}</strong><span>Maior sequência certa</span></div></div><p><b>Data do melhor resultado:</b> ${gameStats.bestDate}</p><p><b>Pontos acumulados:</b> ${gameStats.totalPoints}</p>`);}
 
-const screens=['menuScreen','gameScreen','resultScreen'];
+const screens=['menuScreen','gameScreen','resultScreen','galleryScreen'];
 function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));document.body.style.overflow=(id==='menuScreen'?'hidden':'hidden');window.scrollTo(0,0);}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const CAT_ICONS=['🏛️','🗺️','💃','🎤','🍲','⚽','💬','📺','⚖️','🦌'];
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.cat)));
 $('artPlay').onclick=()=>start(null);
-$('settingsBtn').onclick=()=>{openModal('Definições',settingMarkup());$('voiceSetting').onchange=e=>{voiceOn=e.target.checked;localStorage.setItem('sobreAngolaVoice',String(voiceOn));if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};$('effectSetting').onchange=e=>{effectsOn=e.target.checked;localStorage.setItem('sobreAngolaEffects',String(effectsOn));};};
+function openAbout(){openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>`);}
+function openExitConfirmation(){openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);}
+function bindSettingsActions(){
+ $('settingsAboutBtn').onclick=openAbout;
+ $('settingsExitBtn').onclick=openExitConfirmation;
+}
+$('settingsBtn').onclick=()=>{openModal('Definições',settingMarkup());bindSettingsActions();$('voiceSetting').onchange=e=>{voiceOn=e.target.checked;localStorage.setItem('sobreAngolaVoice',String(voiceOn));if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};$('effectSetting').onchange=e=>{effectsOn=e.target.checked;localStorage.setItem('sobreAngolaEffects',String(effectsOn));};};
 $('recordsBtn').onclick=showRecords;
-
-$('aboutBtn').onclick=()=>openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>`);
+$('galleryBtn').onclick=openGallery;
+$('galleryBackBtn').onclick=()=>show('menuScreen');
+function renderGallery(){
+ const medals=[['Bronze',1000,'🥉'],['Prata',3000,'🥈'],['Ouro',6000,'🥇'],['Diamante',10000,'💎'],['Platina',15000,'🏅']];
+ const trophies=[['Primeira partida',1,'🏆'],['10 partidas',10,'🏆'],['25 partidas',25,'🏆'],['50 partidas',50,'🏆']];
+ const make=(name,req,symbol,unlocked,kind)=>`<article class="achievement-card ${unlocked?'unlocked':''}">${unlocked?`<span class="achievement-symbol">${symbol}</span><span class="achievement-name">${name}</span>`:`<span class="achievement-symbol">🔒</span><span class="achievement-name">Por desbloquear</span>`}<span class="achievement-requirement">${kind==='points'?`Requisito: ${req.toLocaleString('pt-PT')} pontos`:`Requisito: ${req} partidas concluídas`}</span></article>`;
+ $('medalGrid').innerHTML=medals.map(([n,v,ic])=>make(n,v,ic,gameStats.totalPoints>=v,'points')).join('');
+ $('trophyGrid').innerHTML=trophies.map(([n,v,ic])=>make(n,v,ic,gameStats.games>=v,'games')).join('');
+ const cats=[['História de Angola','🏛️','#a77b35'],['Geografia','🗺️','#397b9b'],['Cultura e Tradições','💃','#a64d79'],['Música Angolana','🎤','#7952a0'],['Gastronomia','🍲','#b66a2b'],['Desporto','⚽','#38845a'],['Calões e Gírias','💬','#3c8491'],['Televisão e Entretenimento','📺','#a34b39'],['Leis e Direitos','⚖️','#6b659b'],['Fauna e Biodiversidade','🦌','#6e8b3d']];
+ $('categoryGalleryGrid').innerHTML=cats.map(([n,ic,c])=>`<article class="category-frame" style="--frame-color:${c}"><span class="category-icon">${ic}</span><strong>${n}</strong><small>Galeria da categoria</small></article>`).join('');
+}
+function openGallery(){renderGallery();show('galleryScreen');}
 voiceOn=localStorage.getItem('sobreAngolaVoice')!=='false';effectsOn=localStorage.getItem('sobreAngolaEffects')!=='false';
 function start(cat){selectedCategory=cat;lastCorrectPosition=-1;let pool=BANK.filter(q=>!cat||q.category===cat);round=shuffle(pool).slice(0,10);index=0;score=0;correctCount=0;wrongCount=0;currentStreak=0;bestRoundStreak=0;helpUses={fifty:0,skip:0,time:0};$('helpNotice').textContent='';$('adNotice').textContent='';$('artScore').textContent=totalScore;show('gameScreen');renderQuestion();}
 function speak(text){if(!voiceOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.speak==='function'){window.AndroidVoice.speak(String(text));return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;speechSynthesis.speak(u);}
@@ -163,7 +206,7 @@ $('fiftyBtn').onclick=()=>useHelp('fifty');
 $('skipBtn').onclick=()=>useHelp('skip');
 $('timeBtn').onclick=()=>useHelp('time');
 $('backMenuBtn').onclick=()=>{clearInterval(timerId);if('speechSynthesis'in window)speechSynthesis.cancel();show('menuScreen');};
-$('exitBtn').onclick=()=>openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);
+// A saída foi movida para Definições; mantém-se a confirmação original.
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='confirmExitBtn'){if(window.AndroidExit&&AndroidExit.closeApp){AndroidExit.closeApp();}else{closeModal();}}if(e.target&&e.target.id==='cancelExitBtn'){closeModal();}});
 async function continueAfterInterstitial(action){
  const completed=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0);
