@@ -2,7 +2,7 @@ name: Compilar Android (APK de teste e AAB)
 
 on:
   push:
-    branches: [ "main", "teste-correcao-build29-30" ]
+    branches: [ "main", "teste-correcao-build29-30", "reconstrucao-base-estavel-2026-12-06" ]
   workflow_dispatch:
 
 jobs:
