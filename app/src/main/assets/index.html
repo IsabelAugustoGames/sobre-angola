@@ -154,7 +154,7 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math
 const CAT_ICONS=['🏛️','🗺️','💃','🎤','🍲','⚽','💬','📺','⚖️','🦌'];
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.cat)));
 $('artPlay').onclick=()=>start(null);
-function openAbout(){openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p>`);}
+function openAbout(){openModal('Sobre o Jogo',`<p><b>SOBRE ANGOLA — RESPONDE SE SABES!</b> é um jogo de perguntas e respostas dedicado à história, geografia, cultura, música, gastronomia, desporto, linguagem, entretenimento, direitos e biodiversidade de Angola.</p><p>O jogo reúne 10 categorias e um banco de 256 perguntas. O objectivo é aprender, testar conhecimentos e descobrir mais sobre Angola de forma divertida.</p><p><b>Versão:</b> edição de desenvolvimento.</p><hr><a class="modal-action" href="https://isabelaugustogames.github.io/sobre-angola/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">🔒 Política de Privacidade</a>`);}
 function openExitConfirmation(){openModal('Sair do jogo',`<p>Tens a certeza de que queres sair do jogo?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="modal-action" id="cancelExitBtn">Não</button><button class="primary" id="confirmExitBtn">Sim, sair</button></div>`);$('cancelExitBtn').onclick=()=>openModal('Definições',settingMarkup());$('confirmExitBtn').onclick=()=>{if(window.AndroidExit&&AndroidExit.closeApp)AndroidExit.closeApp();else closeModal();};}
 function bindSettingsActions(){
  $('settingsAboutBtn').onclick=openAbout;
@@ -302,5 +302,5 @@ $('menuBtn').onclick=()=>continueAfterInterstitial(()=>show('menuScreen'));
  requestAnimationFrame(tick);
 })();
 
-</script><!-- build 0.9.0: painel de pontos e percentagens apenas na Galeria; selos de troféu e medalha no menu -->
+</script><!-- build 1.0.0: política de privacidade acessível em Sobre o Jogo -->
 </body></html>
