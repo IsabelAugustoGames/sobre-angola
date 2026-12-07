@@ -39,9 +39,13 @@
 .menu-gallery-patch{position:absolute;left:47%;top:88.7%;width:53%;height:11.3%;background:#071614;opacity:1;border-top:2px solid #f4c400;z-index:2;pointer-events:none}
 .menu-gallery-button{position:absolute;z-index:4;left:65%;top:88.9%;width:22%;height:11%;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:clamp(10px,3vw,13px);font-weight:950;text-shadow:0 2px 3px #000}
 .menu-gallery-icon{width:clamp(46px,13vw,58px);height:clamp(46px,13vw,58px);display:grid;place-items:center;border:2px solid #f7d66b;border-radius:15px;background:radial-gradient(circle at 28% 18%,#28634e 0%,#102b26 62%,#071614 100%);box-shadow:0 0 0 2px #7c551c,0 3px 8px #000b,inset 0 1px 4px #fff4;position:relative}.menu-gallery-icon svg{width:90%;height:90%;display:block;filter:drop-shadow(0 2px 2px #0009)}.gallery-button-label{font-size:clamp(10px,3vw,13px);font-weight:950;letter-spacing:.06em;color:#ffe49a;text-shadow:0 2px 4px #000}
-.menu-achievement{position:absolute;z-index:4;top:89.1%;height:10.7%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;text-shadow:0 2px 3px #000;font-size:clamp(8px,2.2vw,10px);font-weight:900;white-space:nowrap}
+.menu-achievement{position:absolute;z-index:6;top:2.5%;height:11.5%;width:13%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 2px;color:#fff;text-shadow:0 2px 3px #000;font-size:clamp(8px,2.2vw,10px);font-weight:950;white-space:nowrap;background:linear-gradient(145deg,#173d32ed,#071614ed);border:2px solid #e6bd52;border-radius:13px;box-shadow:0 2px 8px #0009,inset 0 0 0 1px #fff3}
 .menu-achievement.show{display:flex}.menu-achievement .award-symbol{font-size:clamp(30px,8.5vw,42px);line-height:1.05;filter:drop-shadow(0 2px 3px #000)}
-#menuTrophyBadge{left:48%;width:15%}#menuMedalBadge{left:87%;width:12%}
+#menuTrophyBadge{left:3%;}#menuMedalBadge{right:3%;}
+.category-mastery-frame{position:absolute;z-index:3;display:none;pointer-events:none;left:1.1%;width:19.2%;height:11.1%;border:3px double var(--frame-color);border-radius:10px;box-shadow:0 0 0 2px #171717aa,0 2px 7px #0009,inset 0 0 0 2px #fff8}
+.category-mastery-frame.unlocked{display:block}
+.category-mastery-frame .mastery-title{position:absolute;left:2px;right:2px;bottom:1px;padding:2px 1px;background:linear-gradient(90deg,#17120bdc,#4b3516ed,#17120bdc);border-top:1px solid #f7d66b;color:#fff0b1;text-align:center;font-size:clamp(5px,1.35vw,8px);line-height:1.05;font-weight:1000;text-shadow:0 1px 2px #000}
+.category-mastery-frame.frame-geo{border-style:ridge;border-radius:4px 12px 4px 12px}.category-mastery-frame.frame-cultura{border-style:groove;border-radius:16px}.category-mastery-frame.frame-musica{border:4px double #e7c0ff;border-radius:18px 4px}.category-mastery-frame.frame-gastro{border-style:inset;border-radius:4px}.category-mastery-frame.frame-desporto{border:3px solid var(--frame-color);border-radius:5px;box-shadow:0 0 0 2px #fff8,0 0 0 4px #171717}.category-mastery-frame.frame-girias{border-style:dashed;border-radius:14px}.category-mastery-frame.frame-tv{border:4px ridge var(--frame-color);border-radius:3px}.category-mastery-frame.frame-leis{border:4px double var(--frame-color);border-radius:2px 2px 12px 12px}.category-mastery-frame.frame-fauna{border:4px groove var(--frame-color);border-radius:18px 5px 18px 5px}
 .gallery-screen{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(160deg,#101e2b,#173b38 58%,#0b1719);color:#fff;padding:0 0 28px}
 .gallery-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(90deg,#9c171e,#d3262d);border-bottom:3px solid #f4c400;box-shadow:0 4px 12px #0006}
 .gallery-header h2{margin:0;font-size:21px}.gallery-header p{margin:2px 0 0;font-size:12px;opacity:.9}
@@ -85,6 +89,16 @@
   <button class="hotspot" style="left:79.8%;top:47.8%;width:19%;height:10.8%" aria-label="Televisão e Entretenimento" data-cat="Televisão e Entretenimento"></button>
   <button class="hotspot" style="left:79.8%;top:59%;width:19%;height:10.8%" aria-label="Leis e Direitos do Cidadão Angolano" data-cat="Leis e Direitos do Cidadão Angolano"></button>
   <button class="hotspot" style="left:79.8%;top:70%;width:19%;height:10.8%" aria-label="Fauna e Biodiversidade de Angola" data-cat="Fauna e Biodiversidade de Angola"></button>
+  <div class="category-mastery-frame frame-historia" id="frameHistoria" data-category="História de Angola" style="left:1.1%;top:25.35%;--frame-color:#d6a34a"><span class="mastery-title">Mestre da História</span></div>
+  <div class="category-mastery-frame frame-geo" id="frameGeografia" data-category="Geografia de Angola" style="left:1.1%;top:36.65%;--frame-color:#55b8d4"><span class="mastery-title">Explorador de Angola</span></div>
+  <div class="category-mastery-frame frame-cultura" id="frameCultura" data-category="Cultura e Tradições" style="left:1.1%;top:47.65%;--frame-color:#e78ab1"><span class="mastery-title">Embaixador da Cultura</span></div>
+  <div class="category-mastery-frame frame-musica" id="frameMusica" data-category="Música Angolana" style="left:1.1%;top:58.85%;--frame-color:#bd8be8"><span class="mastery-title">Embaixador da Música Angolana</span></div>
+  <div class="category-mastery-frame frame-gastro" id="frameGastronomia" data-category="Gastronomia" style="left:1.1%;top:69.85%;--frame-color:#e99b4d"><span class="mastery-title">Guardião dos Sabores</span></div>
+  <div class="category-mastery-frame frame-desporto" id="frameDesporto" data-category="Desporto" style="left:79.7%;top:25.35%;--frame-color:#65cf8b"><span class="mastery-title">Campeão do Desporto Angolano</span></div>
+  <div class="category-mastery-frame frame-girias" id="frameGirias" data-category="Calões e Gírias Angolanas" style="left:79.7%;top:36.65%;--frame-color:#65c9c3"><span class="mastery-title">Mestre das Gírias Angolanas</span></div>
+  <div class="category-mastery-frame frame-tv" id="frameTv" data-category="Televisão e Entretenimento" style="left:79.7%;top:47.65%;--frame-color:#df8b75"><span class="mastery-title">Estrela do Entretenimento</span></div>
+  <div class="category-mastery-frame frame-leis" id="frameLeis" data-category="Leis e Direitos do Cidadão Angolano" style="left:79.7%;top:58.85%;--frame-color:#a9a0ed"><span class="mastery-title">Cidadão Conhecedor</span></div>
+  <div class="category-mastery-frame frame-fauna" id="frameFauna" data-category="Fauna e Biodiversidade de Angola" style="left:79.7%;top:69.85%;--frame-color:#9fc36c"><span class="mastery-title">Guardião da Fauna</span></div>
   <button class="hotspot" style="left:24%;top:78.5%;width:52%;height:11.5%" aria-label="Jogar agora: perguntas aleatórias" id="artPlay"></button>
   <button class="hotspot" style="left:7%;top:90%;width:17%;height:9.5%" aria-label="Definições" id="settingsBtn"></button>
   <button class="hotspot" style="left:28%;top:90%;width:17%;height:9.5%" aria-label="Recordes" id="recordsBtn"></button>
@@ -118,6 +132,8 @@ const CATEGORIES=[
 ];
 let selectedCategory=null,round=[],index=0,score=0,totalScore=0,timeLeft=15,timerId=null,locked=false,voiceOn=true,effectsOn=true,helpUses={fifty:0,skip:0,time:0},correctCount=0,wrongCount=0,currentStreak=0,bestRoundStreak=0;
 let interstitialPending=false;
+let categoryCorrectThisRound=[];
+const CATEGORY_TITLES={"História de Angola":"Mestre da História","Geografia de Angola":"Explorador de Angola","Cultura e Tradições":"Embaixador da Cultura","Música Angolana":"Embaixador da Música Angolana","Gastronomia":"Guardião dos Sabores","Desporto":"Campeão do Desporto Angolano","Calões e Gírias Angolanas":"Mestre das Gírias Angolanas","Televisão e Entretenimento":"Estrela do Entretenimento","Leis e Direitos do Cidadão Angolano":"Cidadão Conhecedor","Fauna e Biodiversidade de Angola":"Guardião da Fauna"};
 const DEFAULT_STATS={games:0,correct:0,wrong:0,bestScore:0,bestDate:'—',bestStreak:0,totalPoints:0};
 let gameStats={...DEFAULT_STATS,...JSON.parse(localStorage.getItem('sobreAngolaStats')||'{}')};
 const $=id=>document.getElementById(id);
@@ -144,6 +160,11 @@ $('settingsBtn').onclick=()=>{openModal('Definições',settingMarkup());bindSett
 $('recordsBtn').onclick=showRecords;
 $('galleryBtn').onclick=openGallery;
 $('galleryBackBtn').onclick=()=>show('menuScreen');
+function getCategoryCorrect(){try{return JSON.parse(localStorage.getItem('sobreAngolaCategoryCorrect')||'{}');}catch(e){return {};}}
+function isCategoryMastered(category,progress=getCategoryCorrect()){
+ const total=BANK.filter(q=>q.category===category).length;
+ return total>0&&new Set(progress[category]||[]).size>=total;
+}
 function renderMenuAchievements(){
  const trophyUnlocked=gameStats.games>=1;
  const medalLevels=[['Platina',15000,'🏅'],['Diamante',10000,'💎'],['Ouro',6000,'🥇'],['Prata',3000,'🥈'],['Bronze',1000,'🥉']];
@@ -153,19 +174,23 @@ function renderMenuAchievements(){
  if(medal)$('menuMedalSymbol').textContent=medal[2];
  $('menuTrophyBadge').setAttribute('aria-label',trophyUnlocked?'Troféu conquistado':'');
  $('menuMedalBadge').setAttribute('aria-label',medal?`Medalha ${medal[0]} conquistada`:'');
+ const categoryProgress=getCategoryCorrect();
+ document.querySelectorAll('.category-mastery-frame').forEach(frame=>frame.classList.toggle('unlocked',isCategoryMastered(frame.dataset.category,categoryProgress)));
 }
+renderMenuAchievements();
 function renderGallery(){
  const medals=[['Bronze',1000,'🥉'],['Prata',3000,'🥈'],['Ouro',6000,'🥇'],['Diamante',10000,'💎'],['Platina',15000,'🏅']];
  const trophies=[['Primeira partida',1,'🏆'],['10 partidas',10,'🏆'],['25 partidas',25,'🏆'],['50 partidas',50,'🏆']];
  const make=(name,req,symbol,unlocked,kind)=>`<article class="achievement-card ${unlocked?'unlocked':''}">${unlocked?`<span class="achievement-symbol">${symbol}</span><span class="achievement-name">${name}</span>`:`<span class="achievement-symbol">🔒</span><span class="achievement-name">Por desbloquear</span>`}<span class="achievement-requirement">${kind==='points'?`Requisito: ${req.toLocaleString('pt-PT')} pontos`:`Requisito: ${req} partidas concluídas`}</span></article>`;
  $('medalGrid').innerHTML=medals.map(([n,v,ic])=>make(n,v,ic,gameStats.totalPoints>=v,'points')).join('');
  $('trophyGrid').innerHTML=trophies.map(([n,v,ic])=>make(n,v,ic,gameStats.games>=v,'games')).join('');
- const cats=[['História de Angola','🏛️','#a77b35'],['Geografia','🗺️','#397b9b'],['Cultura e Tradições','💃','#a64d79'],['Música Angolana','🎤','#7952a0'],['Gastronomia','🍲','#b66a2b'],['Desporto','⚽','#38845a'],['Calões e Gírias','💬','#3c8491'],['Televisão e Entretenimento','📺','#a34b39'],['Leis e Direitos','⚖️','#6b659b'],['Fauna e Biodiversidade','🦌','#6e8b3d']];
- $('categoryGalleryGrid').innerHTML=cats.map(([n,ic,c])=>`<article class="category-frame" style="--frame-color:${c}"><span class="category-icon">${ic}</span><strong>${n}</strong><small>Galeria da categoria</small></article>`).join('');
+ const cats=[['História de Angola','🏛️','#d6a34a','frame-historia'],['Geografia de Angola','🗺️','#55b8d4','frame-geo'],['Cultura e Tradições','💃','#e78ab1','frame-cultura'],['Música Angolana','🎤','#bd8be8','frame-musica'],['Gastronomia','🍲','#e99b4d','frame-gastro'],['Desporto','⚽','#65cf8b','frame-desporto'],['Calões e Gírias Angolanas','💬','#65c9c3','frame-girias'],['Televisão e Entretenimento','📺','#df8b75','frame-tv'],['Leis e Direitos do Cidadão Angolano','⚖️','#a9a0ed','frame-leis'],['Fauna e Biodiversidade de Angola','🦌','#9fc36c','frame-fauna']];
+ const categoryProgress=getCategoryCorrect();
+ $('categoryGalleryGrid').innerHTML=cats.map(([n,ic,c,frame])=>{const unlocked=isCategoryMastered(n,categoryProgress);return '<article class="category-frame '+(unlocked?frame+' unlocked':'')+'" style="--frame-color:'+c+'">'+(unlocked?'<span class="category-icon">'+ic+'</span><strong>'+CATEGORY_TITLES[n]+'</strong><small>'+n+'</small>':'<span class="category-icon">🔒</span><strong>Por desbloquear</strong><small>Responde corretamente a todas as perguntas distintas</small>')+'</article>';}).join('');
 }
 function openGallery(){renderGallery();show('galleryScreen');}
 voiceOn=localStorage.getItem('sobreAngolaVoice')!=='false';effectsOn=localStorage.getItem('sobreAngolaEffects')!=='false';
-function start(cat){selectedCategory=cat;lastCorrectPosition=-1;let pool=BANK.filter(q=>!cat||q.category===cat);round=shuffle(pool).slice(0,10);index=0;score=0;correctCount=0;wrongCount=0;currentStreak=0;bestRoundStreak=0;helpUses={fifty:0,skip:0,time:0};$('helpNotice').textContent='';$('adNotice').textContent='';$('artScore').textContent=totalScore;show('gameScreen');renderQuestion();}
+function start(cat){selectedCategory=cat;categoryCorrectThisRound=[];lastCorrectPosition=-1;let pool=BANK.filter(q=>!cat||q.category===cat);round=shuffle(pool).slice(0,10);index=0;score=0;correctCount=0;wrongCount=0;currentStreak=0;bestRoundStreak=0;helpUses={fifty:0,skip:0,time:0};$('helpNotice').textContent='';$('adNotice').textContent='';$('artScore').textContent=totalScore;show('gameScreen');renderQuestion();}
 function speak(text){if(!voiceOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.speak==='function'){window.AndroidVoice.speak(String(text));return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;speechSynthesis.speak(u);}
 function playEffect(ok){if(!effectsOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.playEffect==='function'){window.AndroidVoice.playEffect(!!ok);return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?740:220;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.23);o.onended=()=>c.close();}catch(e){}}
 function askQuestion(text){if(voiceOn&&window.AndroidVoice&&typeof window.AndroidVoice.speakQuestion==='function'){window.onNativeQuestionSpeechDone=()=>{window.onNativeQuestionSpeechDone=null;if(!locked)startTimer();};window.AndroidVoice.speakQuestion(String(text));return;}if(voiceOn&&('speechSynthesis'in window)){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;u.onend=()=>{if(!locked)startTimer();};u.onerror=()=>{if(!locked)startTimer();};speechSynthesis.speak(u);}else startTimer();}
@@ -175,10 +200,10 @@ function renderQuestion(){locked=false;let q=round[index];$('roundText').textCon
 let opts=shuffle(q.options.map((text,i)=>({text,correct:i===q.correct})));let tries=0;while(opts.findIndex(x=>x.correct)===lastCorrectPosition&&tries<20){opts=shuffle(q.options.map((text,i)=>({text,correct:i===q.correct})));tries++;}lastCorrectPosition=opts.findIndex(x=>x.correct);q._opts=opts;opts.forEach((o,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="answer-letter">${'ABCD'[i]}</span><span class="answer-text">${escapeHtml(o.text)}</span>`;b.onclick=()=>choose(i);$('answers').appendChild(b);});
 askQuestion(q.question);}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function choose(i){if(locked)return;clearInterval(timerId);locked=true;let q=round[index],opts=[...$('answers').children],correct=q._opts.findIndex(x=>x.correct);if(i===correct){opts[i].classList.add('correct');$('feedback').textContent='✓ Resposta certa!';score+=index<8?10:index===8?15:20;correctCount++;currentStreak++;bestRoundStreak=Math.max(bestRoundStreak,currentStreak);speak('Resposta certa');playEffect(true);}else{opts[i].classList.add('wrong');$('feedback').textContent='✕ Resposta errada!';wrongCount++;currentStreak=0;opts.forEach((b,j)=>{if(j===correct)b.classList.add('correct');});speak('Resposta errada');playEffect(false);}opts.forEach(b=>b.disabled=true);$('artScore').textContent=totalScore+score;setTimeout(next,1250);}
+function choose(i){if(locked)return;clearInterval(timerId);locked=true;let q=round[index],opts=[...$('answers').children],correct=q._opts.findIndex(x=>x.correct);if(i===correct){opts[i].classList.add('correct');$('feedback').textContent='✓ Resposta certa!';score+=index<8?10:index===8?15:20;correctCount++;categoryCorrectThisRound.push({id:q.id,category:q.category});currentStreak++;bestRoundStreak=Math.max(bestRoundStreak,currentStreak);speak('Resposta certa');playEffect(true);}else{opts[i].classList.add('wrong');$('feedback').textContent='✕ Resposta errada!';wrongCount++;currentStreak=0;opts.forEach((b,j)=>{if(j===correct)b.classList.add('correct');});speak('Resposta errada');playEffect(false);}opts.forEach(b=>b.disabled=true);$('artScore').textContent=totalScore+score;setTimeout(next,1250);}
 function timeout(){if(locked)return;locked=true;wrongCount++;currentStreak=0;$('feedback').textContent='Tempo esgotado!';speak('Tempo esgotado');playEffect(false);[...$('answers').children].forEach(b=>b.disabled=true);setTimeout(next,1200);}
 function next(){index++;if(index>=10){finish();return;}renderQuestion();}
-function finish(){clearInterval(timerId);totalScore+=score;gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();renderMenuAchievements();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');}
+function finish(){clearInterval(timerId);totalScore+=score;const categoryProgress=getCategoryCorrect();categoryCorrectThisRound.forEach(item=>{if(!categoryProgress[item.category])categoryProgress[item.category]=[];if(!categoryProgress[item.category].includes(item.id))categoryProgress[item.category].push(item.id);});localStorage.setItem('sobreAngolaCategoryCorrect',JSON.stringify(categoryProgress));gameStats.games++;const completedNow=Number(localStorage.getItem('sobreAngolaCompletedMatches')||0)+1;localStorage.setItem('sobreAngolaCompletedMatches',String(completedNow));if(completedNow%3===0)localStorage.setItem('sobreAngolaInterstitialPending','true');gameStats.correct+=correctCount;gameStats.wrong+=wrongCount;gameStats.totalPoints+=score;gameStats.bestStreak=Math.max(gameStats.bestStreak,bestRoundStreak);if(score>gameStats.bestScore){gameStats.bestScore=score;gameStats.bestDate=new Date().toLocaleDateString('pt-PT');}saveStats();renderMenuAchievements();$('artScore').textContent=totalScore;$('roundPoints').textContent=score+' pontos';$('resultMessage').textContent=selectedCategory?`Terminaste a categoria ${selectedCategory}.`:'Terminaste a ronda de perguntas aleatórias.';show('resultScreen');}
 // Integração preparada para um fornecedor de anúncios. Sem SDK configurado, nenhum anúncio é simulado nem contado como visto.
 let adCallbackSequence=0;const adCallbacks={};
 window.__sobreAngolaAdResult=(id,ok)=>{const resolve=adCallbacks[id];if(resolve){delete adCallbacks[id];resolve(ok===true);}};
@@ -266,5 +291,5 @@ $('menuBtn').onclick=()=>continueAfterInterstitial(()=>show('menuScreen'));
  requestAnimationFrame(tick);
 })();
 
-</script><!-- build 0.3.0: faixa opaca, ícone ampliado e prémios visíveis no menu -->
+</script><!-- build 0.5.0: prémios no topo e títulos/molduras por domínio total das categorias -->
 </body></html>
