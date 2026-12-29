@@ -98,12 +98,10 @@
   <div class="mastery-frame frame-9" data-frame-cat="Leis e Direitos do Cidadão Angolano" style="left:79.8%;top:59%" aria-hidden="true"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="mastery-name">Cidadão Conhecedor</span></div>
   <div class="mastery-frame frame-10" data-frame-cat="Fauna e Biodiversidade de Angola" style="left:79.8%;top:70%" aria-hidden="true"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="mastery-name">Guardião da Fauna</span></div>
   <div class="achievement-summary" id="achievementSummary" aria-live="polite"></div>
-  <button class="gallery-shortcut" id="galleryBtn" aria-label="Abrir Galeria de Conquistas">🏆 <span>Galeria</span></button>
   <button class="hotspot" style="left:24%;top:78.5%;width:52%;height:11.5%" aria-label="Jogar agora: perguntas aleatórias" id="artPlay"></button>
-  <button class="hotspot" style="left:7%;top:90%;width:17%;height:9.5%" aria-label="Definições" id="settingsBtn"></button>
-  <button class="hotspot" style="left:28%;top:90%;width:17%;height:9.5%" aria-label="Recordes" id="recordsBtn"></button>
-  <button class="hotspot" style="left:49%;top:90%;width:17%;height:9.5%" aria-label="Sobre o jogo" id="aboutBtn"></button>
-  <button class="hotspot" style="left:70%;top:90%;width:20%;height:9.5%" aria-label="Sair" id="exitBtn"></button>
+  <button class="hotspot" style="left:7%;top:90%;width:26%;height:9.5%" aria-label="Galeria de Conquistas" id="galleryBtn"></button>
+  <button class="hotspot" style="left:37%;top:90%;width:26%;height:9.5%" aria-label="Definições" id="settingsBtn"></button>
+  <button class="hotspot" style="left:67%;top:90%;width:26%;height:9.5%" aria-label="Recordes" id="recordsBtn"></button>
  </div>
 </section>
 <section id="gameScreen" class="screen"><div class="panel"><div class="game-head"><span id="roundText">PERGUNTA 1 DE 10</span><span class="timer" id="timer">15 s</span></div><div class="track"><span id="progress"></span></div><h2 class="question" id="question"></h2><div id="answers" class="answers"></div><p id="feedback" class="feedback" aria-live="polite"></p><div class="helps"><button class="help" id="fiftyBtn">Eliminar 2 respostas</button><button class="help" id="skipBtn">Saltar pergunta</button><button class="help" id="timeBtn">Aumentar tempo (+15 s)</button></div><p class="toast" id="helpNotice" aria-live="polite"></p></div><button class="back" id="backMenuBtn">← Voltar ao menu</button></section>
@@ -141,7 +139,7 @@ function openModal(title,html){$('modalTitle').textContent=title;$('modalContent
 let pendingAchievementDialog=false;
 function closeModal(){$('infoModal').classList.remove('open');document.body.style.overflow='auto';if(pendingAchievementDialog){localStorage.removeItem('sobreAngolaPendingAchievements');pendingAchievementDialog=false;}}
 $('modalClose').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});$('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))closeModal();});
-function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input class="setting-switch" id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input class="setting-switch" id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p><div class="setting-row"><b>Recordes</b><button class="modal-action" data-settings-action="records">Abrir</button></div><div class="setting-row"><b>Sobre o jogo</b><button class="modal-action" data-settings-action="about">Abrir</button></div><div class="setting-row"><b>Sair do jogo</b><button class="modal-action" data-settings-action="exit">Sair</button></div>`;}
+function settingMarkup(){return `<div class="setting-row"><label for="voiceSetting">Leitura das perguntas e mensagens</label><input class="setting-switch" id="voiceSetting" type="checkbox" ${voiceOn?'checked':''}></div><div class="setting-row"><label for="effectSetting">Efeitos sonoros</label><input class="setting-switch" id="effectSetting" type="checkbox" ${effectsOn?'checked':''}></div><p style="font-size:13px;color:#625b50">Podes controlar a voz e os efeitos de forma independente. As escolhas ficam guardadas neste dispositivo.</p><div class="setting-row"><b>Sobre o jogo</b><button class="modal-action" data-settings-action="about">Abrir</button></div><div class="setting-row"><b>Sair do jogo</b><button class="modal-action" data-settings-action="exit">Sair</button></div>`;}
 function showRecords(){const accuracy=(gameStats.correct+gameStats.wrong)?Math.round(gameStats.correct/(gameStats.correct+gameStats.wrong)*100):0;openModal('Recordes',`<div class="stats-grid"><div class="stat"><strong>${gameStats.bestScore}</strong><span>Melhor pontuação numa ronda</span></div><div class="stat"><strong>${gameStats.games}</strong><span>Partidas concluídas</span></div><div class="stat"><strong>${gameStats.correct}</strong><span>Respostas certas</span></div><div class="stat"><strong>${gameStats.wrong}</strong><span>Respostas erradas ou esgotadas</span></div><div class="stat"><strong>${accuracy}%</strong><span>Precisão de respostas</span></div><div class="stat"><strong>${gameStats.bestStreak}</strong><span>Maior sequência certa</span></div></div><p><b>Data do melhor resultado:</b> ${gameStats.bestDate}</p><p><b>Pontos acumulados:</b> ${gameStats.totalPoints}</p>`);}
 
 const MEDAL_TIERS=[
@@ -220,12 +218,10 @@ $('settingsBtn').onclick=()=>{
  openModal('Definições',settingMarkup());
  $('voiceSetting').onchange=e=>{voiceOn=e.target.checked;localStorage.setItem('sobreAngolaVoice',String(voiceOn));if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();};
  $('effectSetting').onchange=e=>{effectsOn=e.target.checked;localStorage.setItem('sobreAngolaEffects',String(effectsOn));};
- document.querySelectorAll('[data-settings-action]').forEach(b=>b.onclick=()=>{const action=b.dataset.settingsAction;if(action==='records')showRecords();if(action==='about')openAbout();if(action==='exit')openExit();});
+ document.querySelectorAll('[data-settings-action]').forEach(b=>b.onclick=()=>{const action=b.dataset.settingsAction;if(action==='about')openAbout();if(action==='exit')openExit();});
 };
 $('recordsBtn').onclick=showRecords;
 $('galleryBtn').onclick=showAchievementsGallery;
-$('aboutBtn').onclick=()=>$('settingsBtn').click();
-$('exitBtn').onclick=()=>$('settingsBtn').click();
 voiceOn=localStorage.getItem('sobreAngolaVoice')!=='false';effectsOn=localStorage.getItem('sobreAngolaEffects')!=='false';refreshMasteryFrames();refreshAchievementSummary();
 function start(cat){selectedCategory=cat;roundCorrectIds=[];lastCorrectPosition=-1;let pool=BANK.filter(q=>!cat||q.category===cat);round=shuffle(pool).slice(0,10);index=0;score=0;correctCount=0;wrongCount=0;currentStreak=0;bestRoundStreak=0;helpUses={fifty:0,skip:0,time:0};$('helpNotice').textContent='';$('adNotice').textContent='';$('artScore').textContent=totalScore;show('gameScreen');renderQuestion();}
 function speak(text){if(!voiceOn)return;if(window.AndroidVoice&&typeof window.AndroidVoice.speak==='function'){window.AndroidVoice.speak(String(text));return;}if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.92;speechSynthesis.speak(u);}
