@@ -255,9 +255,10 @@ async function requestAd(kind){
  try{const shown=await window.SobreAngolaAds[kind]();return {ok:shown===true,reason:shown===true?'shown':'unavailable'};}catch(e){return {ok:false,reason:'network'};}
 }
 function adFailureMessage(reason){return reason==='offline'?'Sem ligação à internet. Liga os dados móveis ou o Wi-Fi e tenta novamente.': 'Não foi possível carregar o anúncio. Verifica a tua ligação à internet e tenta novamente.';}
+function nativeAdsAvailable(){return !!(window.AndroidAds&&typeof window.AndroidAds.showRewarded==='function');}
 function updateHelpButtons(){
  const entries=[['fifty','fiftyBtn','Eliminar 2 respostas'],['skip','skipBtn','Saltar pergunta'],['time','timeBtn','Aumentar tempo (+15 s)']];
- for(const [key,id,label] of entries){const b=$(id);b.textContent=helpUses[key]===0?label+' · Grátis':label+' · Anúncio';b.disabled=locked;}
+ for(const [key,id,label] of entries){const b=$(id);b.textContent=(!nativeAdsAvailable()||helpUses[key]===0)?label+' · Grátis':label+' · Anúncio';b.disabled=locked;}
 }
 async function useHelp(key){
  if(locked)return;
@@ -267,7 +268,7 @@ async function useHelp(key){
   if(key==='time'){timeLeft+=15;$('timer').textContent=timeLeft+' s';}
   helpUses[key]++;updateHelpButtons();
  };
- if(helpUses[key]===0){apply();$('helpNotice').textContent='';return;}
+ if(helpUses[key]===0||!nativeAdsAvailable()){apply();$('helpNotice').textContent='';return;}
  // Pausa a pergunta e conserva exactamente o tempo restante enquanto o anúncio decorre.
  locked=true;clearInterval(timerId);$('helpNotice').textContent='A carregar anúncio…';
  const result=await requestAd('showRewarded');
